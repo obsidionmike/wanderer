@@ -194,6 +194,11 @@ defmodule WandererApp.Kills.Client do
     # Cancel connection timeout if pending
     state = cancel_connection_timeout(state)
 
+    # Stop the old socket before dropping its pid. Without this, every
+    # health-check reconnect leaks one open socket (fd) until the node hits
+    # its open-files limit (emfile) and the HTTP acceptors die.
+    disconnect_socket(state.socket_pid)
+
     state =
       %{state | connected: false, connecting: false, socket_pid: nil, last_error: reason}
 
