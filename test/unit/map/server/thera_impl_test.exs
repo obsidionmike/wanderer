@@ -54,6 +54,19 @@ defmodule WandererApp.Map.Server.TheraImplTest do
     refute on_map?(map_id, @mimen)
   end
 
+  test "puts new systems on opposite sides of Thera", %{map_id: map_id} do
+    sync(map_id, [hole("1", @mimen), hole("2", @hrober)])
+
+    thera = WandererApp.Map.find_system_by_location(map_id, %{solar_system_id: @thera})
+    mimen = WandererApp.Map.find_system_by_location(map_id, %{solar_system_id: @mimen})
+    hrober = WandererApp.Map.find_system_by_location(map_id, %{solar_system_id: @hrober})
+
+    assert mimen.position_x - thera.position_x == thera.position_x - hrober.position_x
+    assert mimen.position_x != thera.position_x
+    assert mimen.position_y == thera.position_y
+    assert hrober.position_y == thera.position_y
+  end
+
   test "does nothing when the setting was never saved", %{map_id: map_id} do
     WandererApp.Map.update_map(map_id, %{options: nil})
     sync(map_id, [hole("1", @mimen)])
