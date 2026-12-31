@@ -27,7 +27,7 @@
   color: var(--rf-text-color, #ffffff);
 
   box-shadow: 0 0 5px rgba(v.$dark-bg, 0.5);
-  border: 1px solid color.adjust(v.$pastel-blue, $lightness: -10%);
+  border: 1px solid var(--rf-node-border-color, #{color.adjust(v.$pastel-blue, $lightness: -10%)});
   border-radius: var(--rf-node-border-radius, 5px);
   position: relative;
   z-index: 3;
@@ -126,44 +126,29 @@
     }
   }
 
-  &.eve-system-status-home {
-    border: 1px solid var(--eve-solar-system-status-color-home-dark30);
-    background-image: linear-gradient(45deg, var(--eve-solar-system-status-color-background), transparent);
-    &.selected {
-      border-color: var(--eve-solar-system-status-color-home);
-    }
-  }
-
   &.eve-system-status-friendly {
-    border: 1px solid var(--eve-solar-system-status-color-friendly-dark20);
-    background-image: linear-gradient(275deg, var(--eve-solar-system-status-friendly-dark30), transparent);
-    &.selected {
-      border-color: var(--eve-solar-system-status-color-friendly-dark5);
-    }
+    @include v.status(friendly, v.$icon-friendly);
   }
 
   &.eve-system-status-lookingFor {
-    border: 1px solid var(--eve-solar-system-status-color-lookingFor-dark15);
-    background-image: linear-gradient(
-        275deg,
-        var(--eve-solar-system-status-lookingFor-gradient-from, #45ff8f2f),
-        var(--eve-solar-system-status-lookingFor-gradient-to, #457fff2f)
-    );
-    &.selected {
-      border-color: v.$pastel-pink;
-    }
+    @include v.status(lookingFor, v.$icon-lookingFor);
   }
 
   &.eve-system-status-warning {
-    background-image: linear-gradient(275deg, var(--eve-solar-system-status-warning), transparent);
-  }
-
-  &.eve-system-status-dangerous {
-    background-image: linear-gradient(275deg, var(--eve-solar-system-status-dangerous), transparent);
+    @include v.status(warning, v.$icon-warning);
   }
 
   &.eve-system-status-target {
-    background-image: linear-gradient(275deg, var(--eve-solar-system-status-target), transparent);
+    @include v.status(target, v.$icon-target);
+  }
+
+  &.eve-system-status-dangerous {
+    @include v.status(dangerous, v.$icon-dangerous);
+  }
+
+  &.eve-system-status-home,
+  &.HomeSystem {
+    @include v.home-key;
   }
 }
 

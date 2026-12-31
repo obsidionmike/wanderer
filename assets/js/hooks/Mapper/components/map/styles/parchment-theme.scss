@@ -1,0 +1,73 @@
+@use './eve-common-variables';
+@use './eve-common';
+
+// Light map: bone paper and dark ink. Side windows stay dark, so the darker
+// class and status colours are set on the map canvas only.
+.parchment-theme {
+  --rf-node-font-family: 'Shentox', 'Rogan', sans-serif !important;
+  --rf-node-font-weight: 500;
+  --rf-bg-variant: "dots";
+  --rf-bg-gap: 15;
+  --rf-bg-size: 1;
+  --rf-local-counter-font-weight: 600;
+
+  --rf-bg-color: #e6dfd2;
+  --rf-soft-bg-color: #dcd4c5;
+  --rf-bg-pattern-color: #bdb19d;
+
+  .react-flow {
+    --rf-node-bg-color: #f7f2e8;
+    --rf-node-soft-bg-color: #f1ebde;
+    --rf-node-border-color: #a39782;
+    --rf-text-color: #241d16;
+    --rf-tag-color: #9a3d00;
+    --rf-region-name: #6a5d4d;
+    --rf-custom-name: #7a4316;
+    --rf-node-custom-name: #7a4316;
+    --rf-node-region-name: #6a5d4d;
+    --rf-node-local-counter: #241d16;
+    --rf-has-user-characters: #9a5b00;
+    --rf-node-home-bg: #ffe0c9;
+    --rf-node-home-color: #e8570a;
+
+    --rf-edge-time-normal: #85786a;
+    --rf-edge-time-hover: #4f453a;
+    --rf-edge-mass-normal: #f7f2e8;
+
+    --eve-wh-type-color-high: #0b7a5e;
+    --eve-wh-type-color-low: #a35400;
+    --eve-wh-type-color-null: #b91c1c;
+    --eve-wh-type-color-c1: #1b6c9c;
+    --eve-wh-type-color-c2: #14724d;
+    --eve-wh-type-color-c3: #945500;
+    --eve-wh-type-color-c4: #706000;
+    --eve-wh-type-color-c5: #a22c69;
+    --eve-wh-type-color-c6: #b3261e;
+    --eve-wh-type-color-c13: #5b4a99;
+    --eve-wh-type-color-drifter: #0a7364;
+    --eve-wh-type-color-thera: #3a3128;
+    --eve-wh-type-color-zarzakh: #3a3128;
+
+    --eve-security-color-10: #1d5fc0;
+    --eve-security-color-09: #1c69b0;
+    --eve-security-color-08: #146f94;
+    --eve-security-color-07: #0e7350;
+    --eve-security-color-06: #2b7414;
+    --eve-security-color-05: #6b6300;
+    --eve-security-color-04: #a04c00;
+    --eve-security-color-03: #a93608;
+    --eve-security-color-02: #ab0f15;
+    --eve-security-color-01: #7a1d1d;
+
+    --eve-solar-system-status-color-friendly: #4fae5c;
+    --eve-solar-system-status-color-lookingFor: #3f9fd8;
+    --eve-solar-system-status-color-warning: #e0a800;
+    --eve-solar-system-status-color-target: #b06ae0;
+    --eve-solar-system-status-color-dangerous: #e5484d;
+  }
+
+  .react-flow__node [class*='text-shadow'],
+  .react-flow__node [class*='classTitle'] {
+    text-shadow: none;
+  }
+}

@@ -4,6 +4,8 @@ import { SignatureSettingsType } from '@/hooks/Mapper/constants/signatures.ts';
 export enum AvailableThemes {
   default = 'default',
   pathfinder = 'pathfinder',
+  skeletonKey = 'skeleton-key',
+  parchment = 'parchment',
   accessibleDark = 'accessible-dark',
   accessibleLarge = 'accessible-large',
   accessibleLargeColorblind = 'accessible-large-colorblind',
