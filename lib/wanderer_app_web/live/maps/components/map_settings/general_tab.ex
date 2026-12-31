@@ -40,6 +40,13 @@ defmodule WandererAppWeb.Maps.MapSettings.GeneralTab do
         label="Map systems layout"
         options={@layout_options}
       />
+      <.input
+        type="text"
+        field={form[:home_system]}
+        label="Home system"
+        placeholder="System name, e.g. Jita"
+        phx-debounce="500"
+      />
       <.input type="checkbox" field={form[:store_custom_labels]} label="Store system custom labels" />
       <.input
         type="checkbox"

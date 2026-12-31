@@ -1,0 +1,46 @@
+@use './eve-common-variables';
+@use './eve-common';
+
+// Warm charcoal and bone text.
+.skeleton-key-theme {
+  --rf-node-font-family: 'Shentox', 'Rogan', sans-serif !important;
+  --rf-node-font-weight: 500;
+  --rf-bg-variant: "dots";
+  --rf-bg-gap: 15;
+  --rf-bg-size: 1;
+  --rf-local-counter-font-weight: 600;
+
+  --rf-bg-color: #141210;
+  --rf-soft-bg-color: #1a1714;
+  --rf-bg-pattern-color: #3a3029;
+
+  --rf-node-bg-color: #1e1a17;
+  --rf-node-soft-bg-color: #241f1b;
+  --rf-node-border-color: #54463b;
+  --rf-text-color: #ece4d8;
+  --rf-tag-color: #ffb48a;
+  --rf-region-name: #a39585;
+  --rf-custom-name: #d9b99a;
+  --rf-node-custom-name: #d9b99a;
+  --rf-node-region-name: #a39585;
+  --rf-node-local-counter: #ece4d8;
+  --rf-has-user-characters: #ffc75d;
+  --window-corner: #7a6a5c;
+
+  --rf-edge-time-normal: #8f7b6b;
+  --rf-edge-time-hover: #c4ae9b;
+  --rf-edge-mass-normal: #2a231e;
+
+  --eve-wh-type-color-c1: #6cb8e0;
+  --eve-wh-type-color-c2: #4cb88a;
+  --eve-wh-type-color-c3: #dc9c3a;
+  --eve-wh-type-color-c4: #e3d650;
+  --eve-wh-type-color-c5: #d982ac;
+  --eve-wh-type-color-c6: #ee6a6a;
+
+  --eve-solar-system-status-color-friendly: #58b368;
+  --eve-solar-system-status-color-lookingFor: #5aaee0;
+  --eve-solar-system-status-color-warning: #f0c43c;
+  --eve-solar-system-status-color-target: #c07be8;
+  --eve-solar-system-status-color-dangerous: #ee4b4b;
+}

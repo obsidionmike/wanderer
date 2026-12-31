@@ -1,3 +1,4 @@
+import { isHomeSystem } from '../helpers/isHomeSystem';
 import { useMemo } from 'react';
 import { MapSolarSystemType } from '../map.types';
 import { NodeProps } from 'reactflow';
@@ -49,6 +50,7 @@ export interface SolarSystemNodeVars {
   wormholesData: Record<string, WormholeDataRaw>;
   isThickConnections: boolean;
   isRally: boolean;
+  isHome: boolean;
   classTitle: string | null;
   temporaryName?: string | null;
   description: string | null;
@@ -96,6 +98,7 @@ export const useSolarSystemNode = (props: NodeProps<MapSolarSystemType>): SolarS
   const { isShowUnsplashedSignatures } = interfaceSettings;
   const isTempSystemNameEnabled = useMapGetOption('show_temp_system_name') === 'true';
   const isShowLinkedSigId = useMapGetOption('show_linked_signature_id') === 'true';
+  const homeSystem = useMapGetOption('home_system');
   const isShowLinkedSigIdTempName = useMapGetOption('show_linked_signature_id_temp_name') === 'true';
 
   const {
@@ -174,6 +177,8 @@ export const useSolarSystemNode = (props: NodeProps<MapSolarSystemType>): SolarS
     [pings, solar_system_id],
   );
 
+  const isHome = useMemo(() => isHomeSystem(homeSystem, solar_system_name), [homeSystem, solar_system_name]);
+
   const regionName = useMemo(() => {
     if (region_id === Regions.Pochven) {
       return constellation_name;
@@ -218,6 +223,7 @@ export const useSolarSystemNode = (props: NodeProps<MapSolarSystemType>): SolarS
     regionName,
     solarSystemName: solar_system_name,
     isRally,
+    isHome,
     description,
     comments_count,
     systemHighlighted,

@@ -1,13 +1,6 @@
 @use './SolarSystemNodeDefault.module.scss';
-@use '@/hooks/Mapper/components/map/styles/solar-system-node' as v;
 
 /* ---------------------------------------------
    Only override what's different from the base
    Currently none required
 ---------------------------------------------- */
-
-.RootCustomNode {
-  &.eve-system-status-home {
-    @include v.home-key;
-  }
-}

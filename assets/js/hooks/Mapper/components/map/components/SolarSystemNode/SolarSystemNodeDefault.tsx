@@ -79,6 +79,7 @@ export const SolarSystemNodeDefault = memo((props: NodeProps<MapSolarSystemType>
           {
             [classes.selected]: nodeVars.selected,
             [classes.rally]: nodeVars.isRally,
+            [classes.HomeSystem]: nodeVars.isHome,
           },
         )}
         onMouseDownCapture={e => nodeVars.dbClick(e)}
@@ -128,13 +129,13 @@ export const SolarSystemNodeDefault = memo((props: NodeProps<MapSolarSystemType>
 
             <div className={clsx(classes.BottomRow, 'flex items-center justify-between')}>
               {nodeVars.customName && (
-                <div className="[text-shadow:_0_1px_0_rgb(0_0_0_/_40%)] text-blue-300 whitespace-nowrap overflow-hidden text-ellipsis mr-0.5">
+                <div className="[text-shadow:_0_1px_0_rgb(0_0_0_/_40%)] text-[color:var(--rf-node-custom-name,#93c5fd)] whitespace-nowrap overflow-hidden text-ellipsis mr-0.5">
                   {nodeVars.customName}
                 </div>
               )}
 
               {!nodeVars.isWormhole && !nodeVars.customName && (
-                <div className="[text-shadow:_0_1px_0_rgb(0_0_0_/_40%)] text-stone-300 whitespace-nowrap overflow-hidden text-ellipsis mr-0.5">
+                <div className="[text-shadow:_0_1px_0_rgb(0_0_0_/_40%)] text-[color:var(--rf-node-region-name,#d6d3d1)] whitespace-nowrap overflow-hidden text-ellipsis mr-0.5">
                   {nodeVars.regionName}
                 </div>
               )}
