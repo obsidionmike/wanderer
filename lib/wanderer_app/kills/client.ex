@@ -194,9 +194,7 @@ defmodule WandererApp.Kills.Client do
     # Cancel connection timeout if pending
     state = cancel_connection_timeout(state)
 
-    # Stop the old socket before dropping its pid. Without this, every
-    # health-check reconnect leaks one open socket (fd) until the node hits
-    # its open-files limit (emfile) and the HTTP acceptors die.
+    # Don't leave the old socket process running
     disconnect_socket(state.socket_pid)
 
     state =
@@ -228,6 +226,9 @@ defmodule WandererApp.Kills.Client do
 
           # Don't reset retry count during health check failures
           if state.connected or state.connecting do
+            # Close the old socket before forgetting it; otherwise every quiet 15 minutes
+            # leaks a live websocket and its file descriptor until the node hits emfile.
+            disconnect_socket(state.socket_pid)
             send(self(), {:disconnected, :health_check_failed})
             %{state | connected: false, connecting: false, socket_pid: nil}
           else
@@ -243,6 +244,9 @@ defmodule WandererApp.Kills.Client do
           new_state = %{state | last_health_reconnect_attempt: System.system_time(:millisecond)}
 
           if state.connected or state.connecting do
+            # Close the old socket before forgetting it; otherwise every quiet 15 minutes
+            # leaks a live websocket and its file descriptor until the node hits emfile.
+            disconnect_socket(state.socket_pid)
             send(self(), {:disconnected, :health_check_failed})
             %{new_state | connected: false, connecting: false, socket_pid: nil}
           else
@@ -256,6 +260,9 @@ defmodule WandererApp.Kills.Client do
           new_state = %{state | retry_count: 0, last_retry_cycle_end: nil}
 
           if state.connected or state.connecting do
+            # Close the old socket before forgetting it; otherwise every quiet 15 minutes
+            # leaks a live websocket and its file descriptor until the node hits emfile.
+            disconnect_socket(state.socket_pid)
             send(self(), {:disconnected, :health_check_failed})
             %{new_state | connected: false, connecting: false, socket_pid: nil}
           else
@@ -286,14 +293,8 @@ defmodule WandererApp.Kills.Client do
       "[Client] Connection timeout - socket process failed to connect within 10s (retry #{state.retry_count}/#{@max_retries})"
     )
 
-    # Kill the socket process if it's still alive
-    if socket_alive?(socket_pid) do
-      try do
-        GenServer.stop(socket_pid, :normal, 5000)
-      catch
-        :exit, _ -> :ok
-      end
-    end
+    # Kill the socket process and its transport
+    disconnect_socket(socket_pid)
 
     # Clear connection timeout ref
     state = %{state | connection_timeout_ref: nil}
@@ -585,10 +586,13 @@ defmodule WandererApp.Kills.Client do
 
   defp disconnect_socket(nil), do: :ok
 
+  # A :normal stop leaves the linked websocket transport (and its TCP socket) running,
+  # because :websocket_client doesn't trap exits. Unlink first so we survive, then end
+  # the socket with :shutdown, which takes the transport and its connection down too.
   defp disconnect_socket(pid) when is_pid(pid) do
-    if Process.alive?(pid) do
-      GenServer.stop(pid, :normal)
-    end
+    Process.unlink(pid)
+    Process.exit(pid, :shutdown)
+    :ok
   end
 
   defp schedule_health_check do
