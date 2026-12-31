@@ -3,7 +3,7 @@ import { MapInterface } from '@/hooks/Mapper/components/mapInterface/MapInterfac
 import Layout from '@/hooks/Mapper/components/layout/Layout.tsx';
 import { MapWrapper } from '@/hooks/Mapper/components/mapWrapper/MapWrapper.tsx';
 import { useMapRootState } from '@/hooks/Mapper/mapRootProvider';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { OnTheMap, RightBar } from '@/hooks/Mapper/components/mapRootContent/components';
 import { MapContextMenu } from '@/hooks/Mapper/components/mapRootContent/components/MapContextMenu/MapContextMenu.tsx';
 import { useSkipContextMenu } from '@/hooks/Mapper/hooks/useSkipContextMenu';
@@ -42,7 +42,16 @@ export const MapRootContent = ({}: MapRootContentProps) => {
   const { showCharacterActivity } = data;
   const { handleHideCharacterActivity } = useCharacterActivityHandlers();
 
-  const themeClass = `${interfaceSettings.theme ?? 'default'}-theme`;
+  const theme = interfaceSettings.theme ?? 'default';
+  const themeClass = `${theme}-theme`;
+
+  // Dialogs and menus are drawn outside this component, so their colours are set on <html>
+  useEffect(() => {
+    document.documentElement.dataset.mapPalette = theme;
+    return () => {
+      delete document.documentElement.dataset.mapPalette;
+    };
+  }, [theme]);
 
   const [showOnTheMap, setShowOnTheMap] = useState(false);
   const [showMapSettings, setShowMapSettings] = useState(false);

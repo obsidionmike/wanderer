@@ -8,12 +8,12 @@ body .p-dialog {
   box-shadow: 0 2px 10px 0 rgba(0,0,0,0.2);
   transition: box-shadow 0.3s;
   z-index: 1000;
-  border: 1px solid #212121;
+  border: 1px solid var(--prime-border, #212121);
   background: var(--surface-h);
   color: var(--text-color);
 
   .p-dialog-header {
-    background: #171717 !important;
+    background: var(--prime-panel, #171717) !important;
     color: var(--text-color);
 
     .p-dialog-header-icon:focus-visible {

@@ -4,7 +4,7 @@ import { getRowBackgroundColor } from './getRowBackgroundColor';
 import classes from './rowStyles.module.scss';
 import { GlowingRowInfo } from '../hooks/types';
 
-const BASE_ROW_CLASSES = 'transition duration-200 my-2 hover:bg-purple-400/20';
+const BASE_ROW_CLASSES = 'transition duration-200 my-2 hover:bg-[var(--window-row-hover,rgb(192_132_252/0.2))]';
 const SELECTED_ROW_CLASSES = '!bg-white/20 hover:!bg-white/25';
 const DELETED_ROW_CLASSES = 'bg-red-400/40 hover:bg-red-400/50';
 const NEW_ROW_GLOW_CLASSES = 'duration-500 bg-lime-500/30 hover:bg-lime-500/50';
@@ -13,17 +13,17 @@ const EXISTING_ROW_GLOW_CLASSES = 'duration-500 bg-orange-200/10 hover:bg-orange
 const getColorByTypeClasses = (row: ExtendedSystemSignature): string => {
   switch (row.group) {
     case SignatureGroup.CosmicSignature:
-      return '[&_td:nth-child(-n+3)]:text-rose-400 [&_td:nth-child(-n+3)]:hover:text-rose-300';
+      return '[&_td:nth-child(-n+3)]:text-[color:var(--sig-unknown,#fb7185)] [&_td:nth-child(-n+3)]:hover:text-[color:var(--sig-unknown-hover,#fda4af)]';
     case SignatureGroup.Wormhole:
-      return '[&_td:nth-child(-n+3)]:text-sky-300 [&_td:nth-child(-n+3)]:hover:text-sky-200';
+      return '[&_td:nth-child(-n+3)]:text-[color:var(--sig-wormhole,#7dd3fc)] [&_td:nth-child(-n+3)]:hover:text-[color:var(--sig-wormhole-hover,#bae6fd)]';
     case SignatureGroup.CombatSite:
     case SignatureGroup.RelicSite:
     case SignatureGroup.DataSite:
     case SignatureGroup.GasSite:
     case SignatureGroup.OreSite:
-      return '[&_td:nth-child(-n+4)]:text-lime-400 [&_td:nth-child(-n+4)]:hover:text-lime-300';
+      return '[&_td:nth-child(-n+4)]:text-[color:var(--sig-site,#a3e635)] [&_td:nth-child(-n+4)]:hover:text-[color:var(--sig-site-hover,#bef264)]';
     default:
-      return '[&_td:nth-child(-n+3)]:text-rose-400';
+      return '[&_td:nth-child(-n+3)]:text-[color:var(--sig-unknown,#fb7185)]';
   }
 };
 

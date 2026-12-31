@@ -1,0 +1,122 @@
+@use 'sass:color';
+@use 'sass:map';
+
+@function channels($c) {
+  @return round(color.channel($c, 'red', $space: rgb)) round(color.channel($c, 'green', $space: rgb))
+    round(color.channel($c, 'blue', $space: rgb));
+}
+
+// Shades from the darkest panel to the brightest text, in the steps the windows use.
+@function ramp($p) {
+  $panel: map.get($p, panel);
+  $border: map.get($p, border);
+  $muted: map.get($p, muted);
+  $text: map.get($p, text);
+
+  @return (
+    950: map.get($p, bg),
+    900: $panel,
+    800: color.mix($border, $panel, 45%),
+    700: $border,
+    600: color.mix($muted, $border, 35%),
+    500: $muted,
+    400: color.mix($text, $muted, 45%),
+    300: color.mix($text, $muted, 75%),
+    200: $text,
+    100: color.mix(#fff, $text, 40%),
+    50: color.mix(#fff, $text, 70%)
+  );
+}
+
+// Everything outside the map canvas: windows, dialogs, menus, side bars. Dialogs are drawn at the
+// end of the page, outside the themed element, so these sit on <html>.
+@mixin windows($p) {
+  $accent: map.get($p, accent);
+  $ramp: ramp($p);
+
+  @each $step, $value in $ramp {
+    --ui-#{$step}: #{channels($value)};
+  }
+
+  --prime-panel: #{map.get($p, panel)};
+  --prime-ground: #{map.get($p, bg)};
+  --prime-border: #{map.get($p, border)};
+  --prime-accent: #{$accent};
+  --prime-accent-rgb: #{channels($accent)};
+  --prime-accent-soft: #{color.mix(#fff, $accent, 25%)};
+  --prime-on-accent: #{map.get($p, bg)};
+
+  --surface-h: #{map.get($p, panel)};
+  --surface-50: #{map.get($ramp, 800)};
+  --surface-100: #{map.get($ramp, 700)};
+  --highlight-bg: #{rgba($accent, 0.16)};
+  --focus-ring: 0 0 0 1px #{$accent};
+  @each $step, $value in (50: 100, 100: 200, 200: 300, 300: 400, 400: 400, 500: 500, 600: 600, 700: 700, 800: 800, 900: 900) {
+    --gray-#{$step}: #{map.get($ramp, $value)};
+  }
+
+  --minimap-bg: #{map.get($ramp, 800)};
+  --window-label: #{map.get($ramp, 300)};
+  --window-row-hover: #{rgba($accent, 0.12)};
+  --window-row-online: #{rgba(#58b368, 0.09)};
+  --window-switch-on: #{color.mix($accent, map.get($p, panel), 60%)};
+  --window-scrollbar: #{rgba(map.get($p, text), 0.35)};
+
+  --sig-site: #a9cf7c;
+  --sig-site-hover: #c3e29d;
+  --sig-wormhole: #84c2e6;
+  --sig-wormhole-hover: #a9d6ef;
+  --sig-unknown: #f08a94;
+  --sig-unknown-hover: #f5a9b0;
+}
+
+// The map canvas. Class, status and home colours are the same in every palette, so switching palette
+// never changes what a colour means.
+@mixin canvas($p) {
+  $bg: map.get($p, bg);
+  $border: map.get($p, border);
+  $muted: map.get($p, muted);
+  $text: map.get($p, text);
+  $accent: map.get($p, accent);
+
+  --rf-node-font-family: 'Shentox', 'Rogan', sans-serif !important;
+  --rf-node-font-weight: 500;
+  --rf-bg-variant: 'dots';
+  --rf-bg-gap: 15;
+  --rf-bg-size: 1;
+  --rf-local-counter-font-weight: 600;
+
+  --rf-bg-color: #{$bg};
+  --rf-soft-bg-color: #{color.mix($border, $bg, 18%)};
+  --rf-bg-pattern-color: #{color.mix($border, $bg, 70%)};
+
+  --rf-node-bg-color: #{map.get($p, node)};
+  --rf-node-soft-bg-color: #{color.mix($border, map.get($p, node), 15%)};
+  --rf-node-border-color: #{color.mix($muted, $border, 22%)};
+  --rf-text-color: #{$text};
+  --rf-tag-color: #{color.mix(#fff, $accent, 25%)};
+  --rf-region-name: #{color.mix($text, $muted, 25%)};
+  --rf-custom-name: #{color.mix($text, $accent, 45%)};
+  --rf-node-custom-name: #{color.mix($text, $accent, 45%)};
+  --rf-node-region-name: #{color.mix($text, $muted, 25%)};
+  --rf-node-local-counter: #{$text};
+  --rf-has-user-characters: #ffc75d;
+  --window-corner: #{$muted};
+
+  --rf-edge-time-normal: #{color.mix($muted, $border, 75%)};
+  --rf-edge-time-hover: #{color.mix($text, $muted, 45%)};
+  --rf-edge-mass-normal: #{color.mix($border, $bg, 40%)};
+
+  --eve-wh-type-color-c1: #6cb8e0;
+  --eve-wh-type-color-c2: #4cb88a;
+  --eve-wh-type-color-c3: #dc9c3a;
+  --eve-wh-type-color-c4: #e3d650;
+  --eve-wh-type-color-c5: #d982ac;
+  --eve-wh-type-color-c6: #ee6a6a;
+
+  --eve-solar-system-status-color-friendly: #58b368;
+  --eve-solar-system-status-color-lookingFor: #5aaee0;
+  --eve-solar-system-status-color-warning: #f0c43c;
+  --eve-solar-system-status-color-target: #c07be8;
+  --eve-solar-system-status-color-dangerous: #ee4b4b;
+}

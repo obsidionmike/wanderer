@@ -212,7 +212,7 @@ export const RoutesWidgetComp = ({ title, renderContent }: RoutesWidgetCompProps
                 label={compact ? '' : 'Show shortest'}
                 value={!isSecure}
                 onChange={handleSecureChange}
-                classNameLabel="text-red-400 whitespace-nowrap"
+                classNameLabel="text-[color:var(--window-label,#f87171)] whitespace-nowrap"
               />
             </WdTooltipWrapper>
             <WdImgButton

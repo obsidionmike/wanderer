@@ -1,3 +1,4 @@
+import { renderThemeOption } from './components/ThemeOption.tsx';
 import { InterfaceStoredSettingsProps } from '@/hooks/Mapper/mapRootProvider';
 import {
   AvailableThemes,
@@ -177,6 +178,18 @@ export const THEME_OPTIONS = [
   { label: 'Pathfinder', value: AvailableThemes.pathfinder },
   { label: 'Skeleton Key', value: AvailableThemes.skeletonKey },
   { label: 'Parchment (light)', value: AvailableThemes.parchment },
+  { label: 'Void', value: AvailableThemes.void },
+  { label: 'Classic Blue', value: AvailableThemes.classic },
+  { label: 'Amarr', value: AvailableThemes.amarr },
+  { label: 'Caldari', value: AvailableThemes.caldari },
+  { label: 'Gallente', value: AvailableThemes.gallente },
+  { label: 'Minmatar', value: AvailableThemes.minmatar },
+  { label: 'ORE', value: AvailableThemes.ore },
+  { label: 'Servant Sisters', value: AvailableThemes.servantSisters },
+  { label: 'Carbon', value: AvailableThemes.carbon },
+  { label: 'Deep Space', value: AvailableThemes.deepSpace },
+  { label: 'Triglavian', value: AvailableThemes.triglavian },
+  { label: 'Abyssal', value: AvailableThemes.abyssal },
   { label: 'High-contrast', value: AvailableThemes.accessibleDark },
   { label: 'High-contrast Large', value: AvailableThemes.accessibleLargeColorblind },
 ];
@@ -186,6 +199,8 @@ export const THEME_SETTING: SettingsListItem = {
   label: 'Theme',
   type: 'dropdown',
   options: THEME_OPTIONS,
+  dropdownScrollHeight: '360px',
+  optionTemplate: renderThemeOption,
 };
 
 export const MINI_MAP_PLACEMENT_OPTIONS = [

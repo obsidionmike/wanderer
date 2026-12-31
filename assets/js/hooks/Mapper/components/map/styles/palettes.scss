@@ -1,0 +1,67 @@
+@use 'sass:map';
+@use './palette';
+
+// Void to Servant Sisters match the palettes in WraithView.
+$palettes: (
+  'void': (bg: #09080f, panel: #110e1c, node: #171326, border: #3a3354, muted: #948caa, text: #e6e1f2, accent: #a77bff),
+  'classic': (bg: #070b13, panel: #0d1420, node: #121b2a, border: #2b3d55, muted: #8396ae, text: #dfe8f3, accent: #53b6ff),
+  'amarr': (bg: #0b0906, panel: #15110a, node: #1e180e, border: #5b4a2f, muted: #a8967a, text: #e8ded0, accent: #e2c374),
+  'caldari': (bg: #04090b, panel: #08151a, node: #0b1d23, border: #2d4a51, muted: #7f9da4, text: #d8e8ec, accent: #70dbe7),
+  'gallente': (bg: #050b09, panel: #091712, node: #0c2119, border: #315244, muted: #82a293, text: #d8e8e0, accent: #62d6a6),
+  'minmatar': (bg: #0c0504, panel: #170a07, node: #220f0b, border: #5f382c, muted: #b08d80, text: #eadbd4, accent: #ec6f4c),
+  'ore': (bg: #0b0a04, panel: #151308, node: #1e1c0c, border: #57502d, muted: #a59d79, text: #e8e0c9, accent: #f0c515),
+  'servant-sisters': (bg: #080608, panel: #140d13, node: #1e121d, border: #573747, muted: #ab8f9e, text: #eadbe3, accent: #f15b64),
+  'carbon': (bg: #080909, panel: #131416, node: #1c1e21, border: #45494f, muted: #969ba1, text: #e2e4e6, accent: #f28c57),
+  'deep-space': (bg: #060a16, panel: #0b1122, node: #10182e, border: #2f3d63, muted: #8a97b8, text: #dfe5f4, accent: #8fb4ff),
+  'triglavian': (bg: #0a0707, panel: #140e0e, node: #1c1312, border: #54302e, muted: #aa8f8a, text: #ece2dc, accent: #ff4b3e),
+  'abyssal': (bg: #040a0d, panel: #08141a, node: #0b1c24, border: #28495a, muted: #7f9cab, text: #d9e8ee, accent: #ff9d5c),
+);
+
+// Palettes whose map colours live in their own files, so only the windows need them.
+$windows-only: (
+  'skeleton-key': (bg: #141210, panel: #1b1714, node: #1e1a17, border: #54463b, muted: #a39585, text: #ece4d8, accent: #ff8a4a),
+  'parchment': (bg: #17130f, panel: #211c17, node: #28221c, border: #5c5042, muted: #aa9c89, text: #f0e8da, accent: #f0914f),
+);
+
+@each $name, $p in $palettes {
+  .#{$name}-theme {
+    @include palette.canvas($p);
+  }
+
+  html[data-map-palette='#{$name}'] {
+    @include palette.windows($p);
+  }
+}
+
+// Small colour preview next to each name in the theme menu
+@mixin swatch($name, $bg, $border, $accent) {
+  .theme-swatch-#{$name} {
+    background: linear-gradient(100deg, $bg 0 38%, $border 38% 66%, $accent 66%);
+  }
+}
+
+@each $name, $p in $palettes {
+  @include swatch($name, map.get($p, bg), map.get($p, border), map.get($p, accent));
+}
+
+@include swatch('default', #0c0a09, #3d5468, #1b84ec);
+@include swatch('accessible-large', #0c0a09, #3d5468, #1b84ec);
+@include swatch('pathfinder', #2b2b2b, #5a7d9a, #ef8a3c);
+@include swatch('accessible-dark', #000, #94a3b8, #fff);
+@include swatch('accessible-large-colorblind', #000, #94a3b8, #fff);
+@include swatch('skeleton-key', #141210, #54463b, #ff8a4a);
+@include swatch('parchment', #e6dfd2, #a39782, #e8570a);
+
+@each $name, $p in $windows-only {
+  html[data-map-palette='#{$name}'] {
+    @include palette.windows($p);
+  }
+}
+
+// The windows are see-through, which turns them grey over a light map
+html[data-map-palette='parchment'] {
+  .bg-neutral-900.bg-opacity-70,
+  .bg-neutral-900.bg-opacity-80 {
+    --tw-bg-opacity: 0.96;
+  }
+}

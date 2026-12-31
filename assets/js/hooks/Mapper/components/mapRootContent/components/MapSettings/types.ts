@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { InterfaceStoredSettings } from '@/hooks/Mapper/mapRootProvider/types.ts';
 
 export enum UserSettingsRemoteProps {
@@ -38,6 +39,7 @@ export type SettingsListItem = {
   type: 'checkbox' | 'dropdown' | 'text';
   options?: { label: string; value: string }[];
   dropdownScrollHeight?: string;
+  optionTemplate?: (option: { label: string; value: string } | null | undefined) => ReactNode;
   placeholder?: string;
   helperText?: string;
   dependsOn?: keyof UserSettings;

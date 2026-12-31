@@ -126,7 +126,7 @@ export const NotificationSettings = ({}: NotificationSettingsProps) => {
 
       <div className="grid grid-cols-[auto_1fr_auto] items-center">
         <label className="select-none text-xs text-stone-300">Toast lifetime:</label>
-        <div className="mx-3 h-px border-b-2 border-dotted border-[#3f3f3f]" />
+        <div className="mx-3 h-px border-b-2 border-dotted border-[var(--prime-border,#3f3f3f)]" />
         <Dropdown
           className="text-sm"
           value={toastLifetimeSeconds}
