@@ -215,6 +215,7 @@ defmodule WandererAppWeb.Layouts do
         <div :if={@show_sidebar}>
           <.nav_link
             href="/last"
+            full_load
             active={@active_tab == :map}
             icon="hero-viewfinder-circle-solid"
             tip="Map"
@@ -308,13 +309,14 @@ defmodule WandererAppWeb.Layouts do
   attr :icon, :string
   attr :tip, :string
   attr :badge, :string, default: nil
+  attr :full_load, :boolean, default: false, doc: "for pages that are not a LiveView"
 
   defp nav_link(assigns) do
     ~H"""
     <li class={["flex-1 w-full ", @class]}>
       <div class="tooltip tooltip-right w-full" data-tip={@tip}>
         <.link
-          navigate={@href}
+          {if @full_load, do: [href: @href], else: [navigate: @href]}
           class={[
             "relative flex h-12 w-full items-center justify-center text-gray-400 hover:text-white",
             classes("text-white": @active)

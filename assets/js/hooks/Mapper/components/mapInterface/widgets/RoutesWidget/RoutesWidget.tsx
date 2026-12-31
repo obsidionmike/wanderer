@@ -30,6 +30,10 @@ import {
   RoutesWidgetProps,
 } from '@/hooks/Mapper/components/mapInterface/widgets/RoutesWidget/types.ts';
 
+// Routes are worked out again on every map change. While the shown ones are for the right system,
+// only a slow refresh gets the loading overlay.
+const REFRESH_OVERLAY_DELAY = 1500;
+
 const sortByDist = (a: Route, b: Route) => {
   const distA = a.has_connection ? a.systems?.length || 0 : Infinity;
   const distB = b.has_connection ? b.systems?.length || 0 : Infinity;
@@ -113,9 +117,11 @@ export const RoutesWidgetContent = () => {
     );
   }
 
+  const isRefresh = String(routesList?.solar_system_id) === String(systemId);
+
   return (
     <>
-      <LoadingWrapper loading={loading}>
+      <LoadingWrapper loading={loading} delay={isRefresh ? REFRESH_OVERLAY_DELAY : 0}>
         <div className={clsx(classes.RoutesGrid, 'px-2 py-2')}>
           {preparedRoutes.map(route => {
             // TODO do not delete this console log
