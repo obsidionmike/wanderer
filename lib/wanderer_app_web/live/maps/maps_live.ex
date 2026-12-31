@@ -712,6 +712,7 @@ defmodule WandererAppWeb.MapsLive do
         "show_temp_system_name",
         "restrict_offline_showing",
         "home_system",
+        "map_thera",
         "allowed_copy_for",
         "allowed_paste_for"
       ])

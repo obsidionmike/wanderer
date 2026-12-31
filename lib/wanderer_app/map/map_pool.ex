@@ -31,6 +31,9 @@ defmodule WandererApp.Map.MapPool do
   @connections_cleanup_timeout if @environment == :test,
                                  do: :timer.hours(24),
                                  else: :timer.minutes(5)
+  @thera_sync_timeout if @environment == :test,
+                        do: :timer.hours(24),
+                        else: :timer.minutes(1)
   @backup_state_timeout if @environment == :test,
                           do: :timer.hours(24),
                           else: :timer.minutes(1)
@@ -210,6 +213,7 @@ defmodule WandererApp.Map.MapPool do
     Process.send_after(self(), :cleanup_systems, @systems_cleanup_timeout)
     Process.send_after(self(), :cleanup_characters, @characters_cleanup_timeout)
     Process.send_after(self(), :cleanup_connections, @connections_cleanup_timeout)
+    Process.send_after(self(), :sync_thera, @thera_sync_timeout)
     Process.send_after(self(), :garbage_collect, @garbage_collection_interval)
     # Start message queue monitoring
     Process.send_after(self(), :monitor_message_queue, :timer.seconds(30))
@@ -642,6 +646,21 @@ defmodule WandererApp.Map.MapPool do
   end
 
   @impl true
+  def handle_info(:sync_thera, %{map_ids: map_ids} = state) do
+    Process.send_after(self(), :sync_thera, @thera_sync_timeout)
+
+    map_ids
+    |> Task.async_stream(&sync_thera/1,
+      max_concurrency: System.schedulers_online() * 4,
+      on_timeout: :kill_task,
+      timeout: :timer.minutes(1)
+    )
+    |> Stream.run()
+
+    {:noreply, state}
+  end
+
+  @impl true
   def handle_info(:cleanup_characters, %{map_ids: map_ids} = state) do
     Process.send_after(self(), :cleanup_characters, @characters_cleanup_timeout)
 
@@ -829,5 +848,16 @@ defmodule WandererApp.Map.MapPool do
       error ->
         Logger.debug("Failed to monitor message queue: #{inspect(error)}")
     end
+  end
+
+  # Rescued in the task itself: the pool is linked to it, so a crash here would stop every map.
+  defp sync_thera(map_id) do
+    Server.Impl.sync_thera(map_id)
+  rescue
+    e ->
+      Logger.error("""
+      [Map Pool] sync_thera => exception: #{Exception.message(e)}
+      #{Exception.format_stacktrace(__STACKTRACE__)}
+      """)
   end
 end

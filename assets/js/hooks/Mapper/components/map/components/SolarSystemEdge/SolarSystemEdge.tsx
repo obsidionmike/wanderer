@@ -10,6 +10,7 @@ import { WdTooltipWrapper } from '@/hooks/Mapper/components/ui-kit/WdTooltipWrap
 import { useMapState } from '@/hooks/Mapper/components/map/MapProvider.tsx';
 import { SHIP_SIZES_DESCRIPTION, SHIP_SIZES_NAMES_SHORT } from '@/hooks/Mapper/components/map/constants.ts';
 import { TooltipPosition } from '@/hooks/Mapper/components/ui-kit';
+import { getScoutInfo } from '@/hooks/Mapper/components/map/helpers/getScoutInfo.ts';
 
 const MAP_TRANSLATES: Record<string, string> = {
   [Position.Top]: 'translate(-48%, 0%)',
@@ -52,6 +53,7 @@ export const SolarSystemEdge = ({ id, source, target, markerEnd, style, data }: 
   } = useMapState();
 
   const [hovered, setHovered] = useState(false);
+  const scoutInfo = useMemo(() => getScoutInfo(data?.custom_info), [data?.custom_info]);
 
   const [path, labelX, labelY, sx, sy, tx, ty, sourcePos, targetPos] = useMemo(() => {
     const { sx, sy, tx, ty, sourcePos, targetPos } = getEdgeParams(sourceNode!, targetNode!);
@@ -148,6 +150,18 @@ export const SolarSystemEdge = ({ id, source, target, markerEnd, style, data }: 
               )}
             >
               <span className={clsx(PrimeIcons.LOCK, classes.icon)} />
+            </WdTooltipWrapper>
+          )}
+
+          {scoutInfo && (
+            <WdTooltipWrapper
+              content={scoutInfo.description}
+              className={clsx(
+                classes.LinkLabel,
+                'pointer-events-auto bg-neutral-700 rounded opacity-100 cursor-auto text-neutral-200 font-bold',
+              )}
+            >
+              {scoutInfo.label}
             </WdTooltipWrapper>
           )}
 

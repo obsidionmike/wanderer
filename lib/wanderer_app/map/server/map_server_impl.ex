@@ -239,6 +239,7 @@ defmodule WandererApp.Map.Server.Impl do
 
   defdelegate cleanup_systems(map_id), to: SystemsImpl
   defdelegate cleanup_connections(map_id), to: ConnectionsImpl
+  defdelegate sync_thera(map_id), to: WandererApp.Map.Server.TheraImpl, as: :sync
   defdelegate cleanup_characters(map_id), to: CharactersImpl
   defdelegate untrack_characters(map_id, characters_ids), to: CharactersImpl
   defdelegate add_system(map_id, system_info, user_id, character_id, opts \\ []), to: SystemsImpl

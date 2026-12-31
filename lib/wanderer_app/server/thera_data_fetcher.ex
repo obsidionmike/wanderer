@@ -20,6 +20,11 @@ defmodule WandererApp.Server.TheraDataFetcher do
     task_ref: nil
   }
 
+  @doc """
+  Every known Thera connection, or an empty list when nothing has been loaded.
+  """
+  def get_connections(), do: WandererApp.Cache.get(@name) || []
+
   def get_chain_pairs(params) do
     case WandererApp.Cache.get(@name) do
       nil ->
@@ -151,18 +156,26 @@ defmodule WandererApp.Server.TheraDataFetcher do
     |> Enum.map(&_get_info/1)
   end
 
-  defp _get_info(%{
-         "in_system_id" => in_system_id,
-         "max_ship_size" => max_ship_size,
-         "out_system_id" => out_system_id,
-         "remaining_hours" => remaining_hours
-       }) do
+  defp _get_info(
+         %{
+           "in_system_id" => in_system_id,
+           "max_ship_size" => max_ship_size,
+           "out_system_id" => out_system_id,
+           "remaining_hours" => remaining_hours
+         } = item
+       ) do
     %{
       source_solar_system_id: in_system_id,
       destination_solar_system_id: out_system_id,
       mass_status: 0,
       time_status: _get_time_status(remaining_hours),
-      ship_size_type: _get_ship_size(max_ship_size)
+      ship_size_type: _get_ship_size(max_ship_size),
+      scout_id: item["id"],
+      signature: item["out_signature"],
+      far_signature: item["in_signature"],
+      wormhole_type: item["wh_type"],
+      max_ship_size: max_ship_size,
+      remaining_hours: remaining_hours
     }
   end
 

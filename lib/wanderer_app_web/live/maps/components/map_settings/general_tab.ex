@@ -47,6 +47,11 @@ defmodule WandererAppWeb.Maps.MapSettings.GeneralTab do
         placeholder="System name, e.g. Jita"
         phx-debounce="500"
       />
+      <.input
+        type="checkbox"
+        field={form[:map_thera]}
+        label="Add Thera's connections from EVE Scout (Thera must be on the map)"
+      />
       <.input type="checkbox" field={form[:store_custom_labels]} label="Store system custom labels" />
       <.input
         type="checkbox"

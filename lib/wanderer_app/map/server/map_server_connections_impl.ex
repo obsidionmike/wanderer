@@ -1049,6 +1049,55 @@ defmodule WandererApp.Map.Server.ConnectionsImpl do
     end
   end
 
+  @doc """
+  Adds a connection that came from EVE Scout. No pilot made this jump, so unlike
+  `add_connection/2` it doesn't move anyone's selected system or link their signatures.
+  """
+  def add_scout_connection(map_id, attrs) do
+    with {:ok, connection} <-
+           attrs
+           |> Map.merge(%{map_id: map_id, type: @connection_type_wormhole, mass_status: 0})
+           |> WandererApp.MapConnectionRepo.create() do
+      set_start_time(map_id, connection.id, DateTime.utc_now())
+      WandererApp.Map.add_connection(map_id, connection)
+      Impl.broadcast!(map_id, :add_connection, connection)
+
+      WandererApp.ExternalEvents.broadcast(map_id, :connection_added, %{
+        connection_id: connection.id,
+        solar_system_source_id: connection.solar_system_source,
+        solar_system_target_id: connection.solar_system_target,
+        type: connection.type,
+        ship_size_type: connection.ship_size_type,
+        mass_status: connection.mass_status,
+        time_status: connection.time_status
+      })
+
+      {:ok, connection}
+    end
+  end
+
+  @doc """
+  Removes a connection that came from EVE Scout. Unlike `delete_connection/2` it leaves the
+  system's linked signature alone, since that can belong to a connection a pilot mapped.
+  """
+  def remove_scout_connection(map_id, connection) do
+    :ok = WandererApp.MapConnectionRepo.destroy(map_id, connection)
+    WandererApp.Map.remove_connection(map_id, connection)
+    Impl.broadcast!(map_id, :remove_connections, [connection])
+
+    WandererApp.ExternalEvents.broadcast(map_id, :connection_removed, %{
+      connection_id: connection.id,
+      solar_system_source_id: connection.solar_system_source,
+      solar_system_target_id: connection.solar_system_target
+    })
+
+    for key <- ["start_time", "locked_info", "mark_eol_time"] do
+      WandererApp.Cache.delete("map_#{map_id}:conn_#{connection.id}:#{key}")
+    end
+
+    :ok
+  end
+
   defp maybe_remove_connection(map_id, location, old_location)
        when not is_nil(location) and not is_nil(old_location) and
               location.solar_system_id != old_location.solar_system_id do
