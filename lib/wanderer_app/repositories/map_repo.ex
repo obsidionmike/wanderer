@@ -11,6 +11,7 @@ defmodule WandererApp.MapRepo do
     "show_temp_system_name" => "false",
     "restrict_offline_showing" => "false",
     "home_system" => "",
+    "map_thera" => "false",
     "allowed_copy_for" => "admin_map",
     "allowed_paste_for" => "add_system"
   }
