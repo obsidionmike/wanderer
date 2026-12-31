@@ -20,6 +20,9 @@ export const useSignatureFetching = ({ systemId, settings, signaturesRef, setSig
   const systemIdRef = useRef(systemId);
   const latestGetRequestRef = useRef(0);
   systemIdRef.current = systemId;
+  // Read when a response arrives. As a dependency it made every pilot update clear and refetch the list.
+  const charactersRef = useRef(characters);
+  charactersRef.current = characters;
 
   const deleteTimeout = useMemo(() => {
     const lazyDelete = settings[SETTINGS_KEYS.LAZY_DELETE_SIGNATURES] as boolean;
@@ -50,13 +53,13 @@ export const useSignatureFetching = ({ systemId, settings, signaturesRef, setSig
 
     const extended = serverSigs.map(s => ({
       ...s,
-      character_name: s.character_name ?? characters.find(c => c.eve_id === s.character_eve_id)?.name,
+      character_name: s.character_name ?? charactersRef.current.find(c => c.eve_id === s.character_eve_id)?.name,
     })) as ExtendedSystemSignature[];
 
     setSignatures(() => extended);
     update(prev => ({ systemSignatures: { ...prev.systemSignatures, [systemId]: serverSigs } }), true);
     return extended;
-  }, [characters, systemId, outCommand, update, setSignatures]);
+  }, [systemId, outCommand, update, setSignatures]);
 
   const handleUpdateSignatures = useCallback(
     async (newList: ExtendedSystemSignature[], updateOnly: boolean, skipUpdateUntouched?: boolean) => {

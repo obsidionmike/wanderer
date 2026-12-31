@@ -15,7 +15,14 @@ export const useMapInit = () => {
 
   const updateSystems = useCallback((systems: SolarSystemRawType[]) => {
     const { rf } = ref.current;
-    rf.setNodes(systems.map(convertSystem2Node));
+    // The map is sent again after a reconnect: keep the selection, or every window goes blank.
+    const selected = new Set(
+      rf
+        .getNodes()
+        .filter(x => x.selected)
+        .map(x => x.id),
+    );
+    rf.setNodes(systems.map(x => ({ ...convertSystem2Node(x), selected: selected.has(x.id) })));
   }, []);
 
   const { handleEvent: handleUpdateSystems } = useEventBuffer<any>(updateSystems);

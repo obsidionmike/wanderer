@@ -61,6 +61,25 @@ afterEach(async () => {
   });
 });
 
+describe('pilot updates', () => {
+  it('keeps the same fetch function, so the signature list is not cleared and refetched', async () => {
+    const before = fetching.handleGetSignatures;
+    jest.mocked(useMapRootState).mockReturnValue({
+      data: { characters: [{ eve_id: '1', name: 'Pilot' }] },
+      outCommand,
+      update,
+    } as unknown as ReturnType<typeof useMapRootState>);
+    outCommand.mockResolvedValue({ signatures: [{ ...savedSignature, character_eve_id: '1' }] });
+    await act(async () => {
+      root.render(createElement(Widget));
+    });
+    expect(fetching.handleGetSignatures).toBe(before);
+
+    const fetched = await fetching.handleGetSignatures();
+    expect(fetched?.[0].character_name).toBe('Pilot');
+  });
+});
+
 describe('fetched signatures used for bookmarks', () => {
   it('makes saved indices available to the bookmark calculation after reload', async () => {
     await act(async () => {

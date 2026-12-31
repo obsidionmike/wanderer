@@ -170,6 +170,12 @@ export const useSystemSignaturesData = ({
   }, [signatures]);
 
   useMapEventListener(event => {
+    // The map is sent again after a reconnect, and signature changes may have been missed meanwhile.
+    if (event.name === Commands.init && systemId) {
+      void handleGetSignatures();
+      return;
+    }
+
     if (event.name === Commands.signaturesUpdated && String(event.data) === String(systemId)) {
       const previousSignatures = signaturesRef.current;
       const hadLoadedSignatures = loadedSystemIdRef.current === systemId;

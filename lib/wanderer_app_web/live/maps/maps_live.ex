@@ -306,7 +306,7 @@ defmodule WandererAppWeb.MapsLive do
   def handle_event(
         "create",
         %{"form" => form},
-        %{assigns: %{current_user: current_user}} = socket
+        %{assigns: %{current_user: current_user, live_action: :create}} = socket
       )
       when not is_nil(current_user) do
     # Process scopes from checkbox form data
