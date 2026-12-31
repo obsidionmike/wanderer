@@ -32,6 +32,13 @@ function getWindowsBySides(windows: WindowProps[], containerWidth: number, conta
   return { top, bottom, left, right };
 }
 
+// Comparable form of a windows list: no render functions, and order doesn't matter
+const toComparable = (windows: WindowProps[]) =>
+  windows
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    .map(({ content, ...x }) => x)
+    .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+
 export type WindowWrapperProps = {
   onDrag: (e: React.MouseEvent, windowId: string | number) => void;
   onResize: (e: React.MouseEvent, windowId: string | number, resizeDirection: string) => void;
@@ -112,17 +119,23 @@ export const WindowManager: React.FC<WindowManagerProps> = ({
     refPrevSize.current = viewPort;
   }, [viewPort]);
 
+  // Last state sent through onChange. It comes back as initialWindows a moment later.
+  const lastEmittedRef = useRef<ReturnType<typeof toComparable> | null>(null);
+
   useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const next = initialWindows.map(({ content, ...x }) => x);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const prev = ref.current.windows.map(({ content, ...x }) => x);
+    const next = toComparable(initialWindows);
 
     // Here we avoid unnecessary renders if changes was emitted from here.
-    if (fastDeepEqual(next, prev)) {
+    if (fastDeepEqual(next, toComparable(ref.current.windows))) {
       return;
     }
 
+    // Our own change coming back late: the window has moved on since, don't pull it back.
+    if (fastDeepEqual(next, lastEmittedRef.current)) {
+      return;
+    }
+
+    lastEmittedRef.current = null;
     setWindows(initialWindows.slice(0));
   }, [initialWindows]);
 
@@ -135,6 +148,7 @@ export const WindowManager: React.FC<WindowManagerProps> = ({
 
   const onDebouncedChange = useMemo(() => {
     return debounce(() => {
+      lastEmittedRef.current = toComparable(ref.current.windows);
       ref.current.onChange?.({
         windows: ref.current.windows,
         viewPort: refPrevSize.current,
@@ -173,11 +187,18 @@ export const WindowManager: React.FC<WindowManagerProps> = ({
       return prevWindows.map(window => (window.id === windowId ? { ...window, zIndex: maxZIndex + 1 } : window));
     });
 
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    // The same listeners are added every time, so they never pile up
+    window.addEventListener('mousemove', onWindowMouseMove);
+    window.addEventListener('mouseup', onWindowMouseUp);
   };
 
   const handleMouseMove = (e: MouseEvent) => {
+    // The button was released where we couldn't see it (outside the browser, over another app)
+    if (e.buttons === 0) {
+      handleMouseUp();
+      return;
+    }
+
     if (activeWindowIdRef.current !== null && actionTypeRef.current) {
       const deltaX = e.clientX - startMousePositionRef.current.x;
       const deltaY = e.clientY - startMousePositionRef.current.y;
@@ -353,15 +374,28 @@ export const WindowManager: React.FC<WindowManagerProps> = ({
     }
   };
 
-  const handleMouseUp = useCallback(() => {
+  const handleMouseUp = () => {
     activeWindowIdRef.current = null;
     actionTypeRef.current = null;
     resizeDirectionRef.current = null;
 
     onDebouncedChange();
-    window.removeEventListener('mousemove', handleMouseMove);
-    window.removeEventListener('mouseup', handleMouseUp);
-  }, []);
+    window.removeEventListener('mousemove', onWindowMouseMove);
+    window.removeEventListener('mouseup', onWindowMouseUp);
+  };
+
+  const refHandlers = useRef({ handleMouseMove, handleMouseUp });
+  refHandlers.current = { handleMouseMove, handleMouseUp };
+
+  const onWindowMouseMove = useCallback((e: MouseEvent) => refHandlers.current.handleMouseMove(e), []);
+  const onWindowMouseUp = useCallback(() => refHandlers.current.handleMouseUp(), []);
+
+  useEffect(() => {
+    return () => {
+      window.removeEventListener('mousemove', onWindowMouseMove);
+      window.removeEventListener('mouseup', onWindowMouseUp);
+    };
+  }, [onWindowMouseMove, onWindowMouseUp]);
 
   // Handle resize of the container and reposition windows
   useEffect(() => {
@@ -383,7 +417,7 @@ export const WindowManager: React.FC<WindowManagerProps> = ({
 
       setWindows(w => {
         return w.map(x => {
-          let next = { ...x };
+          let next = { ...x, position: { ...x.position } };
 
           if (right.some(r => r.id === x.id)) {
             next = {

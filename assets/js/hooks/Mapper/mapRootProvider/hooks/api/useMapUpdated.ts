@@ -25,7 +25,7 @@ export const useMapUpdated = () => {
       out.systemSignatures = props.system_signatures;
     }
 
-    if ('following_character_eve_id' in props) {
+    if ('user_characters' in props) {
       out.userCharacters = props.user_characters;
     }
 

@@ -95,7 +95,7 @@ defmodule WandererAppWeb.MapRoutesEventHandler do
 
     is_hubs_limit_reached = hubs |> Enum.count() > hubs_limit
 
-    Task.async(fn ->
+    async_routes(:routes, solar_system_id, fn ->
       {:ok, routes} =
         WandererApp.Map.Routes.find(
           map_id,
@@ -105,7 +105,7 @@ defmodule WandererAppWeb.MapRoutesEventHandler do
           is_hubs_limit_reached
         )
 
-      {:routes, {solar_system_id, routes}}
+      routes
     end)
 
     if is_hubs_limit_reached do
@@ -139,7 +139,7 @@ defmodule WandererAppWeb.MapRoutesEventHandler do
 
     is_hubs_limit_reached = hubs |> Enum.count() > hubs_limit
 
-    Task.async(fn ->
+    async_routes(:user_routes, solar_system_id, fn ->
       if is_subscription_active? do
         {:ok, routes} =
           WandererApp.Map.Routes.find(
@@ -150,9 +150,9 @@ defmodule WandererAppWeb.MapRoutesEventHandler do
             is_hubs_limit_reached
           )
 
-        {:user_routes, {solar_system_id, routes}}
+        routes
       else
-        {:user_routes, {solar_system_id, %{routes: [], systems_static_data: []}}}
+        %{routes: [], systems_static_data: []}
       end
     end)
 
@@ -189,7 +189,7 @@ defmodule WandererAppWeb.MapRoutesEventHandler do
       |> get_routes_settings()
       |> Map.put(:security_type, security_type)
 
-    Task.async(fn ->
+    async_routes(:routes_list_by, solar_system_id, fn ->
       {:ok, routes} =
         WandererApp.Map.RoutesBy.find(
           map_id,
@@ -199,7 +199,7 @@ defmodule WandererAppWeb.MapRoutesEventHandler do
           routes_limit
         )
 
-      {:routes_list_by, {solar_system_id, routes}}
+      routes
     end)
 
     {:noreply, socket}
@@ -414,6 +414,26 @@ defmodule WandererAppWeb.MapRoutesEventHandler do
 
   def handle_ui_event(event, body, socket),
     do: MapCoreEventHandler.handle_ui_event(event, body, socket)
+
+  # The task is linked to the page's process, so an uncaught failure in a route lookup would drop
+  # and reload the whole map page. Failed lookups return no routes instead.
+  defp async_routes(event, solar_system_id, fun) do
+    Task.async(fn ->
+      routes =
+        try do
+          fun.()
+        catch
+          kind, reason ->
+            Logger.error(
+              "Failed to load #{event}: #{Exception.format(kind, reason, __STACKTRACE__)}"
+            )
+
+            %{routes: [], systems_static_data: []}
+        end
+
+      {event, {solar_system_id, routes}}
+    end)
+  end
 
   defp get_routes_settings(%{
          "path_type" => path_type,

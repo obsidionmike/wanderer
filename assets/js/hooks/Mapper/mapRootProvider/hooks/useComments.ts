@@ -38,7 +38,9 @@ export const useComments = ({ outCommand }: UseCommentsProps): UseCommentsData =
 
     cSystem.loaded = true;
     cSystem.loading = false;
-    cSystem.comments = [...cSystem.comments, ...result.comments];
+    // Comments that arrived live before the first load are in the loaded list too
+    const loadedIds = new Set(result.comments.map(x => x.id));
+    cSystem.comments = [...cSystem.comments.filter(x => !loadedIds.has(x.id)), ...result.comments];
 
     commentBySystemsRef.current.set(systemId, cSystem);
 
