@@ -10,7 +10,7 @@ defmodule WandererApp.Map.Server.TheraImpl do
   require Logger
 
   alias WandererApp.Map.PositionCalculator
-  alias WandererApp.Map.Server.{ConnectionsImpl, SystemsImpl}
+  alias WandererApp.Map.Server.{ConnectionsImpl, SystemsImpl, TheraLayout}
   alias WandererApp.Server.TheraDataFetcher
 
   @thera 31_000_005
@@ -96,10 +96,7 @@ defmodule WandererApp.Map.Server.TheraImpl do
   defp ensure_system(map_id, thera, solar_system_id) do
     case WandererApp.Map.find_system_by_location(map_id, %{solar_system_id: solar_system_id}) do
       nil ->
-        {:ok, %{map_opts: map_opts}} = WandererApp.Map.get_map_state(map_id)
-
-        %{x: x, y: y} =
-          PositionCalculator.get_new_system_position(thera, "rtree_#{map_id}", map_opts)
+        %{x: x, y: y} = position(map_id, thera)
 
         SystemsImpl.add_system(
           map_id,
@@ -111,6 +108,17 @@ defmodule WandererApp.Map.Server.TheraImpl do
 
       _system ->
         :ok
+    end
+  end
+
+  defp position(map_id, thera) do
+    with {:ok, systems} <- WandererApp.Map.list_systems(map_id),
+         %{} = slot <- TheraLayout.next_position(thera, systems) do
+      slot
+    else
+      _ ->
+        {:ok, %{map_opts: map_opts}} = WandererApp.Map.get_map_state(map_id)
+        PositionCalculator.get_new_system_position(thera, "rtree_#{map_id}", map_opts)
     end
   end
 
