@@ -5,6 +5,8 @@ defmodule WandererApp.Map.RoutesBy do
 
   require Logger
 
+  alias WandererApp.Map.RouteChains
+
   @minimum_route_attrs [
     :system_class,
     :class_title,
@@ -241,16 +243,7 @@ defmodule WandererApp.Map.RoutesBy do
         end)
         |> Enum.uniq()
 
-      {:ok, thera_chains} =
-        case routes_settings.include_thera do
-          true ->
-            WandererApp.Server.TheraDataFetcher.get_chain_pairs(routes_settings)
-
-          false ->
-            {:ok, []}
-        end
-
-      chains = remove_intersection([map_chains | thera_chains] |> List.flatten())
+      chains = RouteChains.unique(map_chains ++ RouteChains.scout_chains(routes_settings))
 
       chains =
         case routes_settings.include_cruise do
@@ -273,25 +266,5 @@ defmodule WandererApp.Map.RoutesBy do
       end)
       |> List.flatten()
     end
-  end
-
-  defp remove_intersection(pairs_arr) do
-    tuples = pairs_arr |> Enum.map(fn x -> {x.first, x.second} end)
-
-    tuples
-    |> Enum.reduce([], fn {first, second} = x, acc ->
-      if Enum.member?(tuples, {second, first}) do
-        acc
-      else
-        [x | acc]
-      end
-    end)
-    |> Enum.uniq()
-    |> Enum.map(fn {first, second} ->
-      %{
-        first: first,
-        second: second
-      }
-    end)
   end
 end
