@@ -127,11 +127,7 @@
   }
 
   &.eve-system-status-home {
-    border: 1px solid var(--eve-solar-system-status-color-home-dark30);
-    background-image: linear-gradient(45deg, var(--eve-solar-system-status-color-background), transparent);
-    &.selected {
-      border-color: var(--eve-solar-system-status-color-home);
-    }
+    @include v.home-key;
   }
 
   &.eve-system-status-friendly {

@@ -6,3 +6,19 @@ $tooltip-bg: #202020;
 
 $neon-color-1: rgb(27, 132, 236);
 $neon-color-3: rgba(27, 132, 236, 0.40);
+
+// Systems with the "Home" status: orange frame, dark background, key on the left.
+// Drawn as background layers because ::before and ::after are used by rally points and regions.
+@mixin home-key {
+  width: calc(var(--rf-node-width, 130px) + 20px);
+  padding: 1px 5px 1px 24px;
+  border: 2px solid #ff6a1a;
+  background-image: url('/images/home-key.png'), linear-gradient(#2b1a10, #2b1a10);
+  background-repeat: no-repeat;
+  background-position: 5px 50%, 0 0;
+  background-size: auto calc(100% - 2px), 100% 100%;
+
+  &.selected {
+    border-color: #ffc9a8;
+  }
+}
