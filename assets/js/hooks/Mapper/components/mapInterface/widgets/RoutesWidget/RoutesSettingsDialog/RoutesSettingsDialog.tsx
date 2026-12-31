@@ -17,7 +17,7 @@ const checkboxes: { label: string; propName: keyof RoutesFlagsType }[] = [
   { label: 'Include EOL', propName: 'include_eol' },
   { label: 'Include Frigate', propName: 'include_frig' },
   { label: 'Include Cruise', propName: 'include_cruise' },
-  { label: 'Include Thera connections', propName: 'include_thera' },
+  { label: 'Include Thera and Turnur connections', propName: 'include_thera' },
   { label: 'Avoid Wormholes', propName: 'avoid_wormholes' },
   { label: 'Avoid Pochven', propName: 'avoid_pochven' },
   { label: 'Avoid Edencom systems', propName: 'avoid_edencom' },
