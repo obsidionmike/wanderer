@@ -173,24 +173,20 @@ defmodule WandererAppWeb.MapCoreEventHandler do
   def handle_ui_event(
         "ui_loaded",
         %{"version" => version},
-        %{assigns: %{map_slug: map_slug, app_version: app_version} = assigns} = socket
+        %{assigns: %{app_version: app_version} = assigns} = socket
       ) do
     is_version_valid? = to_string(version) == to_string(app_version)
+    map_id = Map.get(assigns, :map_id)
 
-    if is_version_valid? do
-      map_id = Map.get(assigns, :map_id)
-
-      case map_id do
-        map_id when not is_nil(map_id) ->
-          maybe_start_map(map_id)
-
-        _ ->
-          WandererApp.Cache.insert("map_#{map_slug}:ui_loaded", true)
-      end
-    else
+    if is_version_valid? and not is_nil(map_id) do
+      maybe_start_map(map_id)
     end
 
-    {:noreply, socket |> assign(:is_version_valid?, is_version_valid?)}
+    # The UI is often ready before :load_map has run. That is remembered on this socket, not in
+    # the shared cache, so tabs and users opening the same map can't take each other's flag.
+    {:noreply,
+     socket
+     |> assign(is_version_valid?: is_version_valid?, ui_loaded?: is_version_valid?)}
   end
 
   def handle_ui_event(
@@ -460,7 +456,7 @@ defmodule WandererAppWeb.MapCoreEventHandler do
   end
 
   defp init_map(
-         %{assigns: %{current_user: current_user, map_slug: map_slug}} = socket,
+         %{assigns: %{current_user: current_user} = assigns} = socket,
          %{
            id: map_id,
            only_tracked_characters: only_tracked_characters,
@@ -472,9 +468,8 @@ defmodule WandererAppWeb.MapCoreEventHandler do
     with {:ok, init_data} <- setup_map_data(map, current_user, user_permissions, owner_id),
          :ok <- check_map_access(init_data, only_tracked_characters) do
       Phoenix.PubSub.subscribe(WandererApp.PubSub, map_id)
-      {:ok, ui_loaded} = WandererApp.Cache.get_and_remove("map_#{map_slug}:ui_loaded", false)
 
-      if ui_loaded do
+      if Map.get(assigns, :ui_loaded?, false) do
         maybe_start_map(map_id)
       end
 

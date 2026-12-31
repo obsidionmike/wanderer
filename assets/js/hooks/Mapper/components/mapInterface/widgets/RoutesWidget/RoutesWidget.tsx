@@ -10,7 +10,7 @@ import {
 } from '@/hooks/Mapper/components/ui-kit';
 import { useLoadSystemStatic } from '@/hooks/Mapper/mapRootProvider/hooks/useLoadSystemStatic.ts';
 
-import { forwardRef, MouseEvent, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, Fragment, MouseEvent, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import classes from './RoutesWidget.module.scss';
 import { RoutesList } from './RoutesList';
 import clsx from 'clsx';
@@ -51,6 +51,7 @@ export const RoutesWidgetContent = () => {
   const preparedRoutes: Route[] = useMemo(() => {
     return (
       routesList?.routes
+        .slice()
         .sort(sortByDist)
         // .filter(x => x.destination.toString() !== systemId)
         .map(route => ({
@@ -122,7 +123,7 @@ export const RoutesWidgetContent = () => {
             // console.log('JOipP', `Check sys [${route.destination}]:`, sys);
 
             return (
-              <>
+              <Fragment key={route.destination}>
                 <div className="flex gap-2 items-center">
                   <WdImgButton
                     className={clsx(PrimeIcons.BARS, classes.RemoveBtn)}
@@ -145,7 +146,7 @@ export const RoutesWidgetContent = () => {
                 <div className="pl-2 pb-0.5">
                   <RoutesList data={route} onContextMenu={handleContextMenu} />
                 </div>
-              </>
+              </Fragment>
             );
           })}
         </div>

@@ -5,15 +5,28 @@ import { Node, useOnViewportChange, useReactFlow } from 'reactflow';
 
 const useThrottle = () => {
   const throttleSeed = useRef<number | null>(null);
+  // Last call made while throttled. It has to run too, otherwise systems that came into view at
+  // the end of a pan or zoom stay blank until the next move.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const pending = useRef<any>(null);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const throttleFunction = useRef((func: any, delay = 200) => {
-    if (!throttleSeed.current) {
-      func();
-      throttleSeed.current = setTimeout(() => {
-        throttleSeed.current = null;
-      }, delay);
+    if (throttleSeed.current) {
+      pending.current = func;
+      return;
     }
+
+    func();
+    throttleSeed.current = setTimeout(() => {
+      throttleSeed.current = null;
+
+      const next = pending.current;
+      pending.current = null;
+      if (next) {
+        throttleFunction.current(next, delay);
+      }
+    }, delay);
   });
 
   return throttleFunction.current;
@@ -77,9 +90,12 @@ export const useUpdateNodes = (nodes: Node<SolarSystemRawType>[]) => {
     update({ visibleNodes });
   }, [getViewport, nodes, update]);
 
+  const refUpdate = useRef(updateNodesVisibility);
+  refUpdate.current = updateNodesVisibility;
+
   useOnViewportChange({
-    onChange: () => throttle(updateNodesVisibility.bind(this)),
-    onEnd: () => throttle(updateNodesVisibility.bind(this)),
+    onChange: () => throttle(() => refUpdate.current()),
+    onEnd: () => throttle(() => refUpdate.current()),
   });
 
   useEffect(() => {

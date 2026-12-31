@@ -30,8 +30,16 @@ defmodule WandererApp.Map.Manager do
           Logger.error("Error in sync task: #{Exception.message(e)}")
       end
     else
-      # In production, run async as normal
-      Task.async(fun)
+      # In production, run async as normal. The task is linked to this process, which nothing
+      # restarts, so an uncaught failure here would stop every later map from starting.
+      Task.async(fn ->
+        try do
+          fun.()
+        catch
+          kind, reason ->
+            Logger.error("Error in async task: #{Exception.format(kind, reason, __STACKTRACE__)}")
+        end
+      end)
     end
   end
 

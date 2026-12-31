@@ -33,6 +33,12 @@ export const useSettingsValueAndSetter = <S extends keyof MapUserSettings>(
 
     setSettings(all => {
       const currentMap = all[mapId];
+
+      // Settings for this map are not loaded yet, there is nothing to patch
+      if (currentMap == null) {
+        return all;
+      }
+
       const prev = currentMap[setting] as ExtractSettings<S>;
 
       const patch =
