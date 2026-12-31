@@ -548,9 +548,9 @@
 }
 
 .react-flow__minimap {
-  border: 1px solid #282828;
+  border: 1px solid var(--prime-border, #282828);
   border-radius: 4px;
-  background-color: rgb(47 37 37) !important;
+  background-color: var(--minimap-bg, rgb(47 37 37)) !important;
   overflow: hidden;
 }
 

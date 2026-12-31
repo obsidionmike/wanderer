@@ -104,12 +104,14 @@ export const MapSettingsProvider = ({ children }: WithChildren) => {
         return (
           <div key={item.prop.toString()} className="grid grid-cols-[auto_1fr_auto] items-center">
             <label className="text-[var(--gray-200)] text-[13px] select-none">{item.label}:</label>
-            <div className="border-b-2 border-dotted border-[#3f3f3f] h-px mx-3" />
+            <div className="border-b-2 border-dotted border-[var(--prime-border,#3f3f3f)] h-px mx-3" />
             <Dropdown
               className="text-sm"
               value={currentValue}
               options={item.options}
               scrollHeight={item.dropdownScrollHeight}
+              itemTemplate={item.optionTemplate}
+              valueTemplate={item.optionTemplate}
               onChange={e => handleSettingChange(item.prop, e.value)}
               placeholder="Select a theme"
             />

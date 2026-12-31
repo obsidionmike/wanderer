@@ -145,7 +145,7 @@
   }
 
   &.p-highlight .p-inputswitch-slider {
-    background: #966d3d;
+    background: var(--window-switch-on, #966d3d);
   }
 }
 
@@ -153,7 +153,7 @@
   height: 100%;
   & {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.5) transparent;
+    scrollbar-color: var(--window-scrollbar, rgba(255, 255, 255, 0.5)) transparent;
   }
 
   &::-webkit-scrollbar {
@@ -165,7 +165,7 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.5);
+    background-color: var(--window-scrollbar, rgba(255, 255, 255, 0.5));
     border-radius: 5px;
     border: 2px solid transparent;
     background-clip: content-box;
@@ -200,17 +200,17 @@
 
 
 .p-autocomplete .p-autocomplete-multiple-container:not(.p-disabled).p-focus {
-  box-shadow: 0 0 0 1px #335c7e;
-  border-color: #335c7e;
+  box-shadow: 0 0 0 1px var(--prime-accent, #335c7e);
+  border-color: var(--prime-accent, #335c7e);
 }
 
 .p-inputtext:enabled:focus {
-  box-shadow: 0 0 0 1px #335c7e;
-  border-color: #335c7e;
+  box-shadow: 0 0 0 1px var(--prime-accent, #335c7e);
+  border-color: var(--prime-accent, #335c7e);
 }
 
 .p-inputtext:enabled:hover {
-  border-color: #335c7e;
+  border-color: var(--prime-accent, #335c7e);
 }
 
 
@@ -227,7 +227,7 @@
 }
 
 .p-toast .p-toast-message {
-  background-color: #1a1a1a;
+  background-color: var(--prime-panel, #1a1a1a);
   color: #e0e0e0;
   border-left: 4px solid transparent;
   border-radius: 4px;
@@ -245,7 +245,7 @@
 }
 
 .p-toast .p-toast-icon-close {
-  color: #ffaa00;
+  color: var(--prime-accent, #ffaa00);
   transition: background 0.2s;
 }
 .p-toast .p-toast-icon-close:hover {

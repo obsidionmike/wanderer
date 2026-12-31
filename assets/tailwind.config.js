@@ -6,6 +6,16 @@ const colors = require('tailwindcss/colors');
 const fs = require('fs');
 const path = require('path');
 
+// The greys used across the map. A colour palette sets --ui-<step> on <html>; without one, each
+// falls back to its usual colour.
+const themedGreys = shades =>
+  Object.fromEntries(
+    Object.entries(shades).map(([step, hex]) => {
+      const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(' ');
+      return [step, `rgb(var(--ui-${step}, ${rgb}) / <alpha-value>)`];
+    }),
+  );
+
 module.exports = {
   content: [
     './js/**/*.js',
@@ -30,6 +40,12 @@ module.exports = {
         brand: '#FD4F00',
         primary: colors.rose,
         neutral: colors.slate,
+        // daisyUI replaces the shades above with these flat names, so they are the ones to theme
+        ...Object.fromEntries(
+          Object.entries(themedGreys(colors.neutral)).map(([step, colour]) => [`neutral-${step}`, colour]),
+        ),
+        stone: themedGreys(colors.stone),
+        gray: themedGreys(colors.gray),
         info: colors.blue,
         success: colors.green,
         danger: colors.red,

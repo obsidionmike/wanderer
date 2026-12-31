@@ -17,7 +17,7 @@ export const LocalCharactersItemTemplate = ({ showShipName, ...options }: LocalC
         {
           'surface-hover': options.odd,
           'border-b border-gray-600 border-opacity-20': !options.last,
-          'bg-green-500 hover:bg-green-700 transition duration-300 bg-opacity-10 hover:bg-opacity-10': options.online,
+          'bg-[var(--window-row-online,rgb(34_197_94/0.1))] hover:bg-[var(--window-row-online,rgb(21_128_61/0.1))] transition duration-300': options.online,
         },
       )}
       style={{ height: `${options.props.itemSize}px` }}
