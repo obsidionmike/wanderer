@@ -9,8 +9,8 @@ $neon-color-3: rgba(27, 132, 236, 0.40);
 
 // Each status gets its own frame, tint and a strip on the left with an icon, so it reads by shape as well as colour.
 // Background layers, because ::before and ::after are used by rally points and regions.
-$status-strip: 16px;
-$home-strip: 20px;
+$status-strip: 14px;
+$home-strip: 17px;
 
 $icon-friendly: "M8 1 14 3v5c0 4-3 6-6 7-3-1-6-3-6-7V3z";
 $icon-lookingFor: "M7 1a6 6 0 1 0 3.5 10.9l3 3 1.4-1.4-3-3A6 6 0 0 0 7 1zm0 2.2a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6z";
@@ -18,9 +18,9 @@ $icon-warning: "M8 1 15.5 15H.5zM7 6v4.5h2V6zm0 5.7v1.8h2v-1.8z";
 $icon-target: "M7 0h2v2.1A6 6 0 0 1 13.9 7H16v2h-2.1A6 6 0 0 1 9 13.9V16H7v-2.1A6 6 0 0 1 2.1 9H0V7h2.1A6 6 0 0 1 7 2.1zM8 4.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6zM8 6.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z";
 $icon-dangerous: "M8 0C4 0 1.5 2.8 1.5 6.2c0 2.2 1 3.9 2.5 4.9V14h2v-1.6h1V14h2v-1.6h1V14h2v-2.9c1.5-1 2.5-2.7 2.5-4.9C14.5 2.8 12 0 8 0zM5.3 5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4zm5.4 0a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z";
 
+// Same width as every other box: a wider one shifts its centre and bends the connection lines.
 @mixin flagged($strip) {
-  width: calc(var(--rf-node-width, 130px) + #{$strip});
-  padding: 1px 5px 1px #{$strip + 4px};
+  padding: 1px 5px 1px #{$strip + 3px};
   background-repeat: no-repeat;
 
   // region art stays, but off the strip and faint enough to keep the tint
@@ -43,8 +43,8 @@ $icon-dangerous: "M8 0C4 0 1.5 2.8 1.5 6.2c0 2.2 1 3.9 2.5 4.9V14h2v-1.6h1V14h2v
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23100c0a' fill-rule='evenodd' d='#{$icon}'/%3E%3C/svg%3E"),
     linear-gradient(var(--node-status-color), var(--node-status-color)),
     linear-gradient(var(--node-status-tint), var(--node-status-tint));
-  background-position: 2px 50%, 0 0, 0 0;
-  background-size: 12px 12px, $status-strip 100%, 100% 100%;
+  background-position: 1.5px 50%, 0 0, 0 0;
+  background-size: 11px 11px, $status-strip 100%, 100% 100%;
 }
 
 // Home: a key in the strip. If home also has another status, its colour takes over the frame, tint and strip.
@@ -57,6 +57,6 @@ $icon-dangerous: "M8 0C4 0 1.5 2.8 1.5 6.2c0 2.2 1 3.9 2.5 4.9V14h2v-1.6h1V14h2v
         var(--node-status-tint, var(--rf-node-home-bg, #2b1a10)),
         var(--node-status-tint, var(--rf-node-home-bg, #2b1a10))
     );
-  background-position: 4px 50%, 0 0, 0 0;
+  background-position: 2.5px 50%, 0 0, 0 0;
   background-size: auto calc(100% - 2px), $home-strip 100%, 100% 100%;
 }
